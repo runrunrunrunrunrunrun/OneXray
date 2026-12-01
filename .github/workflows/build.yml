@@ -53,11 +53,19 @@ on:
         default: all
         options:
           - all
+          - nightly
           - android
           - ios
           - macos
           - windows
           - linux
+  workflow_call:
+    inputs:
+      target:
+        description: Operating system set to build
+        required: false
+        type: string
+        default: nightly
   push:
     tags:
       - "v*"
@@ -128,7 +136,7 @@ jobs:
   # =================================================================
   ios:
     needs: release_metadata
-    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'ios'
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || inputs.target == 'all' || inputs.target == 'ios'
     runs-on: xcode-27 # macOS 27 ARM64 (public preview)
     timeout-minutes: 60
     defaults:
@@ -209,7 +217,7 @@ jobs:
   # =================================================================
   macos:
     needs: release_metadata
-    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'macos'
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || inputs.target == 'all' || inputs.target == 'macos'
     runs-on: xcode-27 # macOS 27 ARM64 (public preview)
     timeout-minutes: 60
     defaults:
@@ -294,7 +302,7 @@ jobs:
   # =================================================================
   macos_se:
     needs: release_metadata
-    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'macos'
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || inputs.target == 'all' || inputs.target == 'macos'
     runs-on: xcode-27 # macOS 27 ARM64 (public preview)
     timeout-minutes: 60
     defaults:
@@ -375,7 +383,7 @@ jobs:
   # =================================================================
   android:
     needs: release_metadata
-    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'android'
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || inputs.target == 'all' || inputs.target == 'nightly' || inputs.target == 'android'
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     defaults:
@@ -492,12 +500,12 @@ jobs:
   # =================================================================
   windows:
     needs: release_metadata
-    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'windows'
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || inputs.target == 'all' || inputs.target == 'nightly' || inputs.target == 'windows'
     strategy:
       fail-fast: false
       matrix:
         arch: [x64, arm64]
-        mode: [exe, msix]
+        mode: ${{ fromJSON(inputs.target == 'nightly' && '["exe"]' || '["exe", "msix"]') }}
         include:
           - arch: x64
             goarch: amd64
@@ -658,7 +666,7 @@ jobs:
   # =================================================================
   linux:
     needs: release_metadata
-    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'linux'
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || inputs.target == 'all' || inputs.target == 'nightly' || inputs.target == 'linux'
     strategy:
       fail-fast: false
       matrix:

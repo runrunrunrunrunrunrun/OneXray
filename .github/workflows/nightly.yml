@@ -1,0 +1,101 @@
+name: Nightly
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      target: nightly
+    secrets: inherit
+
+  publish:
+    needs:
+      - build
+    runs-on: ubuntu-26.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          github-token: ${{ github.token }}
+
+      - name: Prepare nightly assets and notes
+        id: prepare
+        run: |
+          files=(
+            "artifacts/android-apk/OneXray-android-arm64-v8a.apk"
+            "artifacts/android-apk/OneXray-android-x86_64.apk"
+            "artifacts/windows-x64/OneXray-windows-amd64.exe"
+            "artifacts/windows-x64/OneXray-windows-amd64.zip"
+            "artifacts/windows-arm64/OneXray-windows-arm64.exe"
+            "artifacts/windows-arm64/OneXray-windows-arm64.zip"
+            "artifacts/linux-x64/OneXray-linux-x86_64.zip"
+            "artifacts/linux-x64/OneXray-linux-x86_64.deb"
+            "artifacts/linux-x64/OneXray-linux-x86_64.rpm"
+            "artifacts/linux-x64/OneXray-linux-x86_64.pkg.tar.zst"
+            "artifacts/linux-arm64/OneXray-linux-aarch64.zip"
+            "artifacts/linux-arm64/OneXray-linux-aarch64.deb"
+            "artifacts/linux-arm64/OneXray-linux-aarch64.rpm"
+            "artifacts/linux-arm64/OneXray-linux-aarch64.pkg.tar.zst"
+          )
+          for path in "${files[@]}"; do
+            if [[ ! -f "$path" ]]; then
+              echo "Missing nightly asset: $path" >&2
+              exit 1
+            fi
+          done
+
+          app_sha="$(cat artifacts/release-metadata/sha.txt)"
+          libxray_sha="$(cat artifacts/release-metadata/libxray-sha.txt)"
+          commit_subject="$(git log -1 --pretty=%s)"
+          built_at="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+
+          cat <<EOF > nightly-notes.md
+          Automated rolling nightly build from \`main\`.
+
+          - **App Commit**: \`${app_sha}\` (${commit_subject})
+          - **libXray Commit**: \`${libxray_sha}\`
+          - **Built At**: ${built_at}
+          - **Workflow Run**: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          EOF
+
+          {
+            echo 'files<<EOF'
+            printf '%s\n' "${files[@]}"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Update rolling nightly tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -f nightly "$GITHUB_SHA"
+          git push -f origin refs/tags/nightly
+
+      - name: Publish GitHub nightly pre-release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: nightly
+          name: OneXray Nightly
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          body_path: nightly-notes.md
+          files: ${{ steps.prepare.outputs.files }}
