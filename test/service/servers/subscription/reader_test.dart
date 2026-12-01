@@ -446,9 +446,9 @@ void main() {
           'user': {'name': 'Guest'},
         },
         {
-          'remarks': 'Sing-box',
+          'remarks': 'Invalid Xray',
           'outbounds': [
-            {'type': 'socks'},
+            {'protocol': 'unknown'},
           ],
         },
       ]) {
@@ -671,44 +671,72 @@ void main() {
     );
   });
 
-  test('full sing-box JSON document routes to the node parser unless providerManaged or remnawave', () async {
-    final singboxConfig = jsonEncode({
-      'log': {'level': 'info'},
-      'inbounds': [
-        {'type': 'mixed', 'tag': 'mixed-in', 'listen_port': 2080},
-      ],
-      'outbounds': [
-        {
-          'type': 'vless',
-          'tag': 'Node A',
-          'server': 'example.com',
-          'server_port': 443,
-          'uuid': '12345678-abcd-abcd-abcd-123456789abc',
+  test(
+    'full sing-box JSON document routes to the node parser unless '
+    'providerManaged or remnawave',
+    () async {
+      final singboxConfig = jsonEncode({
+        'log': {'level': 'info'},
+        'inbounds': [
+          {'type': 'mixed', 'tag': 'mixed-in', 'listen_port': 2080},
+        ],
+        'outbounds': [
+          {
+            'type': 'vless',
+            'tag': 'Node A',
+            'server': 'example.com',
+            'server_port': 443,
+            'uuid': '12345678-abcd-abcd-abcd-123456789abc',
+          },
+          {'type': 'direct', 'tag': 'direct'},
+        ],
+      });
+      var reachedCore = false;
+      const coreError = 'Core rejected sing-box';
+      final reader = _reader(
+        validate: (_) async {
+          reachedCore = true;
+          return coreError;
         },
-        {'type': 'direct', 'tag': 'direct'},
-      ],
-    });
-    final reader = _reader(
-      readNodes: (text) async {
-        expect(text, singboxConfig);
-        return [
-          CoreConfigCompanion.insert(
-            name: 'Node A',
-            type: 'outbound',
-            tags: '',
-            delay: 9000,
-            subId: 0,
-          ),
-        ];
-      },
-    );
-    final result = await reader.read(singboxConfig, _input);
-    expect(result.mode, SubscriptionMode.appManaged);
-    expect(result.count, 1);
+        readNodes: (text) async {
+          expect(text, singboxConfig);
+          return [
+            CoreConfigCompanion.insert(
+              name: 'Node A',
+              type: 'outbound',
+              tags: '',
+              delay: 9000,
+              subId: 0,
+            ),
+          ];
+        },
+      );
+      final result = await reader.read(singboxConfig, _input);
+      expect(reachedCore, isFalse);
+      expect(result.mode, SubscriptionMode.appManaged);
+      expect(result.count, 1);
 
-    await expectLater(
-      reader.read(singboxConfig, remnawave),
-      throwsFormatException,
-    );
-  });
+      for (final coreInput in [
+        remnawave,
+        const SubscriptionInput(
+          name: 'Source',
+          url: 'https://example.com/sub',
+          mode: SubscriptionMode.providerManaged,
+        ),
+      ]) {
+        reachedCore = false;
+        await expectLater(
+          reader.read(singboxConfig, coreInput),
+          throwsA(
+            isA<FormatException>().having(
+              (error) => error.message,
+              'message',
+              coreError,
+            ),
+          ),
+        );
+        expect(reachedCore, isTrue);
+      }
+    },
+  );
 }
