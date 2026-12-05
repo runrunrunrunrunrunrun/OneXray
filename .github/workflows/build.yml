@@ -732,8 +732,9 @@ jobs:
 
       - name: Install native Fastforge for pacman
         env:
-          FASTFORGE_VERSION: "0.7.0-dev.7"
+          FASTFORGE_VERSION: "0.7.2"
         run: |
+          set -o pipefail
           export FASTFORGE_INSTALL_DIR="$RUNNER_TEMP/fastforge-native"
           curl -fsSL "https://raw.githubusercontent.com/fastforgedev/fastforge/v$FASTFORGE_VERSION/install.sh" | sh
           echo "ONEXRAY_FASTFORGE_PACMAN=$FASTFORGE_INSTALL_DIR/fastforge" >> "$GITHUB_ENV"

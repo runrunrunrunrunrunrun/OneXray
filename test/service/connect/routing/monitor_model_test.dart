@@ -60,22 +60,14 @@ void main() {
           ResolvedServer(
             id: 1,
             sourceId: 0,
-            outbound: {
-              'tag': 'proxy',
-              'protocol': 'vless',
-              'name': 'Tokyo Node',
-            },
+            outbound: {'tag': 'Tokyo Node', 'protocol': 'vless'},
           ),
         ],
         finalExit: null,
         netbirdOverlay: ResolvedServer(
           id: 2,
           sourceId: 0,
-          outbound: {
-            'tag': 'app-netbird',
-            'protocol': 'netbird',
-            'name': 'Office Mesh',
-          },
+          outbound: {'tag': 'Office Mesh', 'protocol': 'netbird'},
         ),
         nodeTags: const {},
       ),
