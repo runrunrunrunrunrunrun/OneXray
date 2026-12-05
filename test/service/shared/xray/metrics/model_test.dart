@@ -150,7 +150,10 @@ void main() {
     expect(metrics.routing!.totalConnections, 3);
     expect(metrics.routing!.outbounds.length, 2);
     expect(metrics.routing!.rules.single.ruleTag, 'app-proxy-catchall');
-    expect(metrics.routing!.connections.single.displayTarget, 'example.com:443');
+    expect(
+      metrics.routing!.connections.single.displayTarget,
+      'example.com:443',
+    );
     final encoded = metrics.toJson();
     expect(encoded['routing']['activeCount'], 1);
     expect(encoded['routing']['connections'][0]['host'], 'example.com');

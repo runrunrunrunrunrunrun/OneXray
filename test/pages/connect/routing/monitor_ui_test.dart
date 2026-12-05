@@ -51,9 +51,7 @@ void main() {
       phase: ConnectionPhase.connected,
       runtime: _runtime(),
       metricsAvailable: true,
-      outboundSpeeds: const {
-        'proxy': (uploadSpeed: 500, downloadSpeed: 2048),
-      },
+      outboundSpeeds: const {'proxy': (uploadSpeed: 500, downloadSpeed: 2048)},
       traffic: ConnectionTraffic(
         uplink: 1000,
         downlink: 9000,
@@ -129,9 +127,7 @@ void main() {
       phase: ConnectionPhase.connected,
       runtime: _runtime(),
       metricsAvailable: true,
-      outboundSpeeds: const {
-        'proxy': (uploadSpeed: 1024, downloadSpeed: 4096),
-      },
+      outboundSpeeds: const {'proxy': (uploadSpeed: 1024, downloadSpeed: 4096)},
       traffic: ConnectionTraffic(
         uplink: 2048,
         downlink: 8192,
@@ -207,9 +203,7 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(
-      app(RoutingMonitorPage(coordinator: coordinator)),
-    );
+    await tester.pumpWidget(app(RoutingMonitorPage(coordinator: coordinator)));
     await tester.pumpAndSettle();
 
     expect(find.text('api.github.com:443'), findsOneWidget);

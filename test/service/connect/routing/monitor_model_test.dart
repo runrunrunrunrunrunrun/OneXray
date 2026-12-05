@@ -186,9 +186,7 @@ void main() {
     final snap = RoutingMonitorSnapshot.build(
       runtime: runtime,
       traffic: traffic,
-      outboundSpeeds: const {
-        'proxy': (uploadSpeed: 100, downloadSpeed: 900),
-      },
+      outboundSpeeds: const {'proxy': (uploadSpeed: 100, downloadSpeed: 900)},
     );
 
     expect(snap.domainStrategy, 'IPIfNonMatch');

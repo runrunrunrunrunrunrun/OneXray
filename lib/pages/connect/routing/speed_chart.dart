@@ -171,25 +171,16 @@ class _SpeedChartPainter extends CustomPainter {
     if (samples.isEmpty) return;
 
     if (showNetBird) {
-      _drawSeries(
-        canvas,
-        size,
-        [for (final s in samples) s.netbirdSpeed],
-        netbirdColor,
-      );
+      _drawSeries(canvas, size, [
+        for (final s in samples) s.netbirdSpeed,
+      ], netbirdColor);
     }
-    _drawSeries(
-      canvas,
-      size,
-      [for (final s in samples) s.directSpeed],
-      directColor,
-    );
-    _drawSeries(
-      canvas,
-      size,
-      [for (final s in samples) s.proxySpeed],
-      proxyColor,
-    );
+    _drawSeries(canvas, size, [
+      for (final s in samples) s.directSpeed,
+    ], directColor);
+    _drawSeries(canvas, size, [
+      for (final s in samples) s.proxySpeed,
+    ], proxyColor);
   }
 
   void _drawSeries(Canvas canvas, Size size, List<int> values, Color color) {

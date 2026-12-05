@@ -338,10 +338,7 @@ class _RoutingMonitorPageState extends State<RoutingMonitorPage> {
                 ],
               ),
             const SizedBox(height: 14),
-            RoutingSpeedChart(
-              samples: _speedHistory,
-              showNetBird: hasNetBird,
-            ),
+            RoutingSpeedChart(samples: _speedHistory, showNetBird: hasNetBird),
           ],
         ),
       ),
@@ -515,8 +512,7 @@ class _RoutingMonitorPageState extends State<RoutingMonitorPage> {
                 ),
                 if (_selectedCategory != null)
                   _FilterChip(
-                    label:
-                        '${ml.categoryLabel(_selectedCategory!)} ×',
+                    label: '${ml.categoryLabel(_selectedCategory!)} ×',
                     selected: true,
                     onTap: () => setState(() => _selectedCategory = null),
                   ),
@@ -578,30 +574,29 @@ class _RoutingMonitorPageState extends State<RoutingMonitorPage> {
     );
   }
 
-  Widget _buildRulesTab(
-    BuildContext context,
-    RoutingMonitorSnapshot snapshot,
-  ) {
+  Widget _buildRulesTab(BuildContext context, RoutingMonitorSnapshot snapshot) {
     final palette = ColorManager.palette(context);
     final ml = RoutingMonitorL10n.of(context);
     final query = _ruleSearchController.text.trim().toLowerCase();
 
-    final filtered = snapshot.rules.where((r) {
-      if (!_showInternalDns && r.isInternalDns) return false;
-      if (_onlyHitRules && r.hits == 0) return false;
-      if (query.isNotEmpty) {
-        final chips = r.compiled?.matchChips.join(' ') ?? '';
-        final haystack = [
-          r.ruleTag,
-          ml.ruleDisplayName(r.ruleTag),
-          r.outboundTag,
-          snapshot.labelForOutbound(r.outboundTag),
-          chips,
-        ].join(' ').toLowerCase();
-        if (!haystack.contains(query)) return false;
-      }
-      return true;
-    }).toList(growable: false);
+    final filtered = snapshot.rules
+        .where((r) {
+          if (!_showInternalDns && r.isInternalDns) return false;
+          if (_onlyHitRules && r.hits == 0) return false;
+          if (query.isNotEmpty) {
+            final chips = r.compiled?.matchChips.join(' ') ?? '';
+            final haystack = [
+              r.ruleTag,
+              ml.ruleDisplayName(r.ruleTag),
+              r.outboundTag,
+              snapshot.labelForOutbound(r.outboundTag),
+              chips,
+            ].join(' ').toLowerCase();
+            if (!haystack.contains(query)) return false;
+          }
+          return true;
+        })
+        .toList(growable: false);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -675,8 +670,7 @@ class _RoutingMonitorPageState extends State<RoutingMonitorPage> {
     final ml = RoutingMonitorL10n.of(context);
     final visibleOutbounds = snapshot.outbounds
         .where(
-          (o) =>
-              _showInternalDns || o.category != RoutingOutboundCategory.dns,
+          (o) => _showInternalDns || o.category != RoutingOutboundCategory.dns,
         )
         .toList(growable: false);
 
@@ -702,8 +696,7 @@ class _RoutingMonitorPageState extends State<RoutingMonitorPage> {
                     if (i > 0) const SizedBox(height: 10),
                     _OutboundBreakdownRow(
                       item: visibleOutbounds[i],
-                      totalBytes:
-                          snapshot.totalUplink + snapshot.totalDownlink,
+                      totalBytes: snapshot.totalUplink + snapshot.totalDownlink,
                     ),
                   ],
               ],
@@ -809,10 +802,7 @@ class _RoutingMonitorPageState extends State<RoutingMonitorPage> {
                 value: conn.inboundTag,
                 monospace: true,
               ),
-            _DetailRow(
-              label: ml.fieldProtocol,
-              value: protoParts.join(' · '),
-            ),
+            _DetailRow(label: ml.fieldProtocol, value: protoParts.join(' · ')),
             _DetailRow(
               label: ml.fieldRule,
               value: '${ml.ruleDisplayName(conn.ruleTag)} (${conn.ruleTag})',
@@ -1362,11 +1352,7 @@ class _TopHostRow extends StatelessWidget {
 }
 
 class _TinyTag extends StatelessWidget {
-  const _TinyTag({
-    required this.label,
-    required this.color,
-    required this.bg,
-  });
+  const _TinyTag({required this.label, required this.color, required this.bg});
 
   final String label;
   final Color color;

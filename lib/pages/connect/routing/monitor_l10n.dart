@@ -24,14 +24,11 @@ class RoutingMonitorL10n {
   String get strategyNode => zh ? '规则匹配' : 'Rules';
   String get outboundNode => zh ? '多出口分流' : 'Outbounds';
 
-  String activeCountBadge(int count) =>
-      zh ? '$count 活跃连接' : '$count active';
-  String totalCountBadge(int count) =>
-      zh ? '累计 $count' : '$count total';
+  String activeCountBadge(int count) => zh ? '$count 活跃连接' : '$count active';
+  String totalCountBadge(int count) => zh ? '累计 $count' : '$count total';
 
-  String get waitingTelemetry => zh
-      ? '等待首批连接通过以统计分流...'
-      : 'Waiting for traffic to sample live routing...';
+  String get waitingTelemetry =>
+      zh ? '等待首批连接通过以统计分流...' : 'Waiting for traffic to sample live routing...';
   String get topRulesTitle => zh ? '高频命中规则' : 'Top Matched Rules';
 
   String get catProxy => zh ? '代理' : 'Proxy';

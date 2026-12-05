@@ -240,10 +240,7 @@ class RoutingMonitorSnapshot {
     final config = _configFor(runtime);
     final raw = traffic?.routing ?? const XrayMetricsRoutingSnapshot();
     final statsByTag = {for (final item in raw.outbounds) item.tag: item};
-    final allTags = <String>{
-      ...config.outboundOrder,
-      ...statsByTag.keys,
-    };
+    final allTags = <String>{...config.outboundOrder, ...statsByTag.keys};
 
     final categoryByOutbound = <String, RoutingOutboundCategory>{};
     final labelByOutbound = <String, String>{...config.outboundLabels};
@@ -378,8 +375,8 @@ class RoutingMonitorSnapshot {
           index: compiled.index,
           ruleTag: compiled.ruleTag,
           outboundTag: outboundTag,
-          category: categoryByOutbound[outboundTag] ??
-              inferCategory(outboundTag),
+          category:
+              categoryByOutbound[outboundTag] ?? inferCategory(outboundTag),
           compiled: compiled,
           hits: hits,
           activeConnections: acc?.active ?? 0,
@@ -406,8 +403,8 @@ class RoutingMonitorSnapshot {
           index: 0,
           ruleTag: hit.ruleTag,
           outboundTag: outboundTag,
-          category: categoryByOutbound[outboundTag] ??
-              inferCategory(outboundTag),
+          category:
+              categoryByOutbound[outboundTag] ?? inferCategory(outboundTag),
           hits: acc.hits,
           activeConnections: acc.active,
           uplink: acc.uplink,
@@ -438,26 +435,28 @@ class RoutingMonitorSnapshot {
       acc.count++;
       if (conn.active) acc.active++;
     }
-    final topHosts = [
-      for (final item in hostAgg.values)
-        RoutingHostAggregate(
-          host: item.host,
-          uplink: item.uplink,
-          downlink: item.downlink,
-          connectionCount: item.count,
-          activeCount: item.active,
-          lastOutboundTag: item.lastOutboundTag,
-          category: categoryByOutbound[item.lastOutboundTag] ??
-              inferCategory(item.lastOutboundTag),
-          lastRuleTag: item.lastRuleTag,
-        ),
-    ]..sort((a, b) {
-      final byBytes = b.totalBytes.compareTo(a.totalBytes);
-      if (byBytes != 0) return byBytes;
-      final byCount = b.connectionCount.compareTo(a.connectionCount);
-      if (byCount != 0) return byCount;
-      return a.host.compareTo(b.host);
-    });
+    final topHosts =
+        [
+          for (final item in hostAgg.values)
+            RoutingHostAggregate(
+              host: item.host,
+              uplink: item.uplink,
+              downlink: item.downlink,
+              connectionCount: item.count,
+              activeCount: item.active,
+              lastOutboundTag: item.lastOutboundTag,
+              category:
+                  categoryByOutbound[item.lastOutboundTag] ??
+                  inferCategory(item.lastOutboundTag),
+              lastRuleTag: item.lastRuleTag,
+            ),
+        ]..sort((a, b) {
+          final byBytes = b.totalBytes.compareTo(a.totalBytes);
+          if (byBytes != 0) return byBytes;
+          final byCount = b.connectionCount.compareTo(a.connectionCount);
+          if (byCount != 0) return byCount;
+          return a.host.compareTo(b.host);
+        });
 
     return RoutingMonitorSnapshot(
       domainStrategy: config.domainStrategy,
@@ -550,8 +549,7 @@ class RoutingMonitorSnapshot {
         final entryTag = 'app-entry-$i';
         outboundLabels[entryTag] = name;
         if (hasFinalExit) {
-          outboundLabels['app-exit-$i'] =
-              '$name -> ${runtime.finalExit!.name}';
+          outboundLabels['app-exit-$i'] = '$name -> ${runtime.finalExit!.name}';
         }
       }
       if (runtime.entries.length == 1 && !hasFinalExit) {
@@ -590,8 +588,9 @@ class RoutingMonitorSnapshot {
             if (item is! Map<String, dynamic>) continue;
             final outboundTag = item['outboundTag'] as String? ?? '';
             final balancerTag = item['balancerTag'] as String? ?? '';
-            final targetTag =
-                outboundTag.isNotEmpty ? outboundTag : balancerTag;
+            final targetTag = outboundTag.isNotEmpty
+                ? outboundTag
+                : balancerTag;
             final ruleTag = item['ruleTag'] as String? ?? '';
             final domains = _stringList(item['domain']);
             final ips = _stringList(item['ip']);
@@ -608,7 +607,8 @@ class RoutingMonitorSnapshot {
                 }
               }
             }
-            final isInternalDns = _isInternalDnsTag(ruleTag, targetTag) ||
+            final isInternalDns =
+                _isInternalDnsTag(ruleTag, targetTag) ||
                 _isDnsOnlyInboundList(inboundTags);
             rules.add(
               CompiledRoutingRuleInfo(

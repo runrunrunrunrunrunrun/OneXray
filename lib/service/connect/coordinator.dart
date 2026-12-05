@@ -1053,7 +1053,8 @@ class ConnectionCoordinator with WidgetsBindingObserver {
         ? next ?? (sameSession ? previous : null)
         : null;
     int upload = 0, download = 0;
-    var outboundSpeeds = const <String, ({int uploadSpeed, int downloadSpeed})>{};
+    var outboundSpeeds =
+        const <String, ({int uploadSpeed, int downloadSpeed})>{};
     if (liveTraffic &&
         !_resetSpeed &&
         sameSession &&

@@ -100,10 +100,11 @@ class RoutingSplitCard extends StatelessWidget {
     );
     final palette = ColorManager.palette(context);
     final ml = RoutingMonitorL10n.of(context);
-    final topRules = snapshot.rules
-        .where((r) => r.hits > 0 && !r.isInternalDns)
-        .toList(growable: false)
-      ..sort((a, b) => b.hits.compareTo(a.hits));
+    final topRules =
+        snapshot.rules
+            .where((r) => r.hits > 0 && !r.isInternalDns)
+            .toList(growable: false)
+          ..sort((a, b) => b.hits.compareTo(a.hits));
 
     final card = Card(
       key: const ValueKey('runtime-routing-split'),
