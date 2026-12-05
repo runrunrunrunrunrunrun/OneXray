@@ -79,9 +79,9 @@ void main() {
         ),
         nodeTags: const {},
       ),
-      platform: ConnectionPlatform.linux,
+      platform: ConnectionPlatform.android,
       request: StartVpnRequest(
-        configuration.policy.toTun(ConnectionPlatform.linux),
+        configuration.policy.toTun(ConnectionPlatform.android),
         null,
         null,
         xrayJson,
