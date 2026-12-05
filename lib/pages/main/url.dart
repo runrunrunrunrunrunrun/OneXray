@@ -52,6 +52,7 @@ import 'package:onexray/pages/servers/order/controller.dart';
 import 'package:onexray/pages/servers/order/page.dart';
 import 'package:onexray/pages/connect/page.dart';
 import 'package:onexray/pages/connect/routing/page.dart';
+import 'package:onexray/pages/connect/routing/monitor_page.dart';
 import 'package:onexray/pages/settings/page.dart';
 import 'package:onexray/pages/connect/routing/smart/exit_picker.dart';
 import 'package:onexray/pages/servers/controller.dart';
@@ -424,6 +425,10 @@ final _pageRoutes = <_PageRoute>[
         extra: params,
       ),
     ),
+  ),
+  _route(
+    AppPageDestination.routingMonitor,
+    (_, _) => const RoutingMonitorPage(),
   ),
   _route(
     AppPageDestination.directRegions,

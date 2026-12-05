@@ -52,6 +52,7 @@ enum AppPageDestination {
   serverFinalExitPicker("server-final-exit-picker"),
   rawEditor("raw-editor"),
   smartRouting("smart-routing"),
+  routingMonitor("routing-monitor"),
   directRegions("direct-regions"),
   customRouting("custom-routing"),
   advancedRouting("advanced-routing"),

@@ -13,6 +13,7 @@ import 'package:onexray/pages/theme/theme.dart';
 import 'package:onexray/pages/shared/widgets/responsive_content.dart';
 import 'package:onexray/pages/shared/widgets/page_empty_state.dart';
 import 'package:onexray/pages/connect/netbird_status.dart';
+import 'package:onexray/pages/connect/routing/split_card.dart';
 import 'package:onexray/pages/connect/runtime_observatory.dart';
 import 'package:onexray/pages/servers/netbird/l10n.dart';
 import 'package:onexray/service/connect/coordinator.dart';
@@ -24,6 +25,7 @@ class ConnectView extends StatelessWidget {
     super.key,
     required this.view,
     this.trafficBuilder,
+    this.routingBuilder,
     this.netbirdBuilder,
     required this.hasServers,
     required this.expert,
@@ -55,6 +57,7 @@ class ConnectView extends StatelessWidget {
   });
   final ConnectionView view;
   final Widget Function(bool desktop)? trafficBuilder;
+  final WidgetBuilder? routingBuilder;
   final WidgetBuilder? netbirdBuilder;
   final bool hasServers;
   final bool expert;
@@ -327,6 +330,7 @@ class ConnectView extends StatelessWidget {
                 ),
               ),
             ),
+            routingBuilder?.call(context) ?? RoutingSplitCard(view: view),
             netbirdBuilder?.call(context) ?? NetBirdNetworkCard(view: view),
           ],
         ),

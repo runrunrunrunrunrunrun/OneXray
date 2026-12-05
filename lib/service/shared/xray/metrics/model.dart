@@ -1,7 +1,9 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:onexray/service/shared/xray/metrics/netbird_model.dart';
+import 'package:onexray/service/shared/xray/metrics/routing_model.dart';
 
 export 'netbird_model.dart';
+export 'routing_model.dart';
 
 part 'model.g.dart';
 
@@ -10,18 +12,43 @@ class XrayMetricsVars {
   final XrayMetricsStats? stats;
   final Map<String, XrayMetricsObservation>? observatory;
   final Map<String, XrayMetricsNetBirdStatus>? netbird;
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final XrayMetricsRoutingSnapshot? routing;
 
-  const XrayMetricsVars(this.stats, {this.observatory, this.netbird});
+  const XrayMetricsVars(
+    this.stats, {
+    this.observatory,
+    this.netbird,
+    this.routing,
+  });
 
   ({int uplink, int downlink}) get managedTraffic {
     final counter = stats?.inbound?.tunIn;
     return (uplink: counter?.uplink ?? 0, downlink: counter?.downlink ?? 0);
   }
 
-  factory XrayMetricsVars.fromJson(Map<String, dynamic> json) =>
-      _$XrayMetricsVarsFromJson(json);
+  factory XrayMetricsVars.fromJson(Map<String, dynamic> json) {
+    final base = _$XrayMetricsVarsFromJson(json);
+    final rawRouting = json['routing'];
+    final routing = rawRouting is Map<String, dynamic>
+        ? XrayMetricsRoutingSnapshot.fromJson(rawRouting)
+        : null;
+    if (routing == null) return base;
+    return XrayMetricsVars(
+      base.stats,
+      observatory: base.observatory,
+      netbird: base.netbird,
+      routing: routing,
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$XrayMetricsVarsToJson(this);
+  Map<String, dynamic> toJson() {
+    final map = _$XrayMetricsVarsToJson(this);
+    if (routing != null) {
+      map['routing'] = routing!.toJson();
+    }
+    return map;
+  }
 }
 
 /// /debug/vars uses Go encoding/json on OutboundStatus, hence snake_case

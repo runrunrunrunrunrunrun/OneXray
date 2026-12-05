@@ -11,7 +11,9 @@ import 'package:onexray/pages/shared/widgets/app_activity.dart';
 import 'package:onexray/l10n/localizations/app_localizations.dart';
 import 'package:onexray/pages/connect/controller.dart';
 import 'package:onexray/pages/connect/netbird_status.dart';
+import 'package:onexray/pages/connect/routing/split_card.dart';
 import 'package:onexray/pages/connect/view.dart';
+import 'package:onexray/pages/main/navigation.dart';
 import 'package:onexray/pages/main/page_visibility.dart';
 import 'package:onexray/pages/servers/netbird/l10n.dart';
 
@@ -87,6 +89,20 @@ class _ConnectPageState extends State<ConnectPage> {
                       selector: (state) => state.connectionView,
                       builder: (context, view) =>
                           TrafficReadout(view: view, desktop: desktop),
+                    ),
+                routingBuilder: (_) =>
+                    BlocSelector<
+                      ConnectController,
+                      ConnectPageState,
+                      ConnectionView
+                    >(
+                      selector: (state) => state.connectionView,
+                      builder: (context, view) => RoutingSplitCard(
+                        view: view,
+                        onOpenMonitor: () => context.pushScoped(
+                          AppPageDestination.routingMonitor,
+                        ),
+                      ),
                     ),
                 netbirdBuilder: (_) =>
                     BlocSelector<

@@ -23,6 +23,7 @@ import 'package:onexray/service/servers/subscription/service.dart';
 import 'package:onexray/service/shared/app_lifecycle.dart';
 import 'package:onexray/service/shared/command_serial_executor.dart';
 import 'package:onexray/service/shared/share/configuration_transfer.dart';
+import 'package:onexray/service/shared/xray/metrics/routing_model.dart';
 
 enum ConnectionPhase {
   disconnected,
@@ -41,6 +42,7 @@ class ConnectionView {
   final bool systemProxyActive;
   final int uploadSpeed;
   final int downloadSpeed;
+  final Map<String, ({int uploadSpeed, int downloadSpeed})> outboundSpeeds;
   final String? issue;
 
   /// The command's cause (including resolver counts), kept only in memory.
@@ -54,6 +56,7 @@ class ConnectionView {
     this.systemProxyActive = false,
     this.uploadSpeed = 0,
     this.downloadSpeed = 0,
+    this.outboundSpeeds = const {},
     this.issue,
     this.error,
     this.permission,
@@ -101,6 +104,8 @@ class ConnectionCoordinator with WidgetsBindingObserver {
   late final Future<HostConnection> Function() _stop;
   late final InspectConnection _inspect;
   late final Future<ConnectionTraffic> Function(ConnectionRuntime) _readTraffic;
+  late final Future<int> Function(ConnectionRuntime, {int? id, bool all})?
+  _closeConnections;
   late final Future<ConnectionRuntime?> Function() _readRuntime;
   late final Future<bool?> Function(ConnectionRuntime) _probe;
   final Duration startupProbeDelay;
@@ -184,6 +189,7 @@ class ConnectionCoordinator with WidgetsBindingObserver {
     _stop = stop ?? host.stop;
     _inspect = inspect ?? host.inspect;
     _readTraffic = readTraffic ?? host.query;
+    _closeConnections = readTraffic == null ? host.closeConnections : null;
     _readRuntime = readRuntime ?? host.readRuntime;
     _probe = probe ?? ConnectionStartupProbe().run;
     _prepare =
@@ -1047,6 +1053,7 @@ class ConnectionCoordinator with WidgetsBindingObserver {
         ? next ?? (sameSession ? previous : null)
         : null;
     int upload = 0, download = 0;
+    var outboundSpeeds = const <String, ({int uploadSpeed, int downloadSpeed})>{};
     if (liveTraffic &&
         !_resetSpeed &&
         sameSession &&
@@ -1059,6 +1066,13 @@ class ConnectionCoordinator with WidgetsBindingObserver {
         upload = ((next.uplink - previous.uplink) * 1000 / elapsed).round();
         download = ((next.downlink - previous.downlink) * 1000 / elapsed)
             .round();
+      }
+      if (elapsed > 0 && next.routing != null && previous.routing != null) {
+        outboundSpeeds = _computeOutboundSpeeds(
+          previous.routing!,
+          next.routing!,
+          elapsed,
+        );
       }
     }
     if (liveTraffic) _resetSpeed = false;
@@ -1082,6 +1096,9 @@ class ConnectionCoordinator with WidgetsBindingObserver {
           (current.systemProxyActive ?? (sameSession && old.systemProxyActive)),
       uploadSpeed: retainLive ? old.uploadSpeed : upload,
       downloadSpeed: retainLive ? old.downloadSpeed : download,
+      outboundSpeeds: retainLive
+          ? old.outboundSpeeds
+          : Map.unmodifiable(outboundSpeeds),
       issue:
           issue ??
           (current.connected && current.runtime == null
@@ -1092,6 +1109,41 @@ class ConnectionCoordinator with WidgetsBindingObserver {
     );
     _syncTrafficSampling();
     _syncStartupProbe();
+  }
+
+  static Map<String, ({int uploadSpeed, int downloadSpeed})>
+  _computeOutboundSpeeds(
+    XrayMetricsRoutingSnapshot previous,
+    XrayMetricsRoutingSnapshot next,
+    int elapsedMs,
+  ) {
+    final prevMap = {for (final item in previous.outbounds) item.tag: item};
+    final speeds = <String, ({int uploadSpeed, int downloadSpeed})>{};
+    for (final item in next.outbounds) {
+      final prior = prevMap[item.tag];
+      if (prior == null) continue;
+      final upDelta = item.uplink - prior.uplink;
+      final downDelta = item.downlink - prior.downlink;
+      final upSpeed = upDelta > 0 ? (upDelta * 1000 / elapsedMs).round() : 0;
+      final downSpeed = downDelta > 0
+          ? (downDelta * 1000 / elapsedMs).round()
+          : 0;
+      speeds[item.tag] = (uploadSpeed: upSpeed, downloadSpeed: downSpeed);
+    }
+    return speeds;
+  }
+
+  Future<int> closeTrackedConnections({int? id, bool all = false}) async {
+    final closer = _closeConnections;
+    final runtime = state.value.runtime;
+    if (closer == null ||
+        runtime == null ||
+        state.value.phase != ConnectionPhase.connected) {
+      return 0;
+    }
+    final closed = await closer(runtime, id: id, all: all);
+    unawaited(refreshTraffic());
+    return closed;
   }
 
   void _invalidateStartupProbe() {

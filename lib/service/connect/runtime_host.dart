@@ -331,7 +331,51 @@ class ConnectionRuntimeHost {
           ),
       ]),
       netbird: Map.unmodifiable(metrics.netbird ?? const {}),
+      routing: metrics.routing,
     );
+  }
+
+  Future<int> closeConnections(
+    ConnectionRuntime runtime, {
+    int? id,
+    bool all = false,
+  }) async {
+    final port = int.tryParse(runtime.request.metricsPort ?? '');
+    if (port == null || port < 1 || port > 65535) {
+      throw const ConnectionHostException('runtimeMetricsUnavailable');
+    }
+    final queryParameters = all
+        ? const {'all': '1'}
+        : <String, String>{if (id != null && id > 0) 'id': '$id'};
+    if (queryParameters.isEmpty) return 0;
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 2)
+      ..findProxy = (_) => 'DIRECT';
+    try {
+      final request = await client.postUrl(
+        Uri(
+          scheme: 'http',
+          host: '127.0.0.1',
+          port: port,
+          path: '/debug/connections/close',
+          queryParameters: queryParameters,
+        ),
+      );
+      request.followRedirects = false;
+      final response = await request.close().timeout(
+        const Duration(seconds: 3),
+      );
+      if (response.statusCode != HttpStatus.ok) {
+        throw const ConnectionHostException('runtimeMetricsUnavailable');
+      }
+      final body = await utf8.decodeStream(
+        response.timeout(const Duration(seconds: 3)),
+      );
+      final parsed = _jsonObject(body);
+      return (parsed['closed'] as num?)?.toInt() ?? 0;
+    } finally {
+      client.close(force: true);
+    }
   }
 
   Future<HostConnection> inspect(

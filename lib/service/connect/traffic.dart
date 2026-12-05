@@ -9,6 +9,7 @@ class ConnectionTraffic {
   final int sampledAtMs;
   final List<RuntimePathObservation> observations;
   final Map<String, XrayMetricsNetBirdStatus> netbird;
+  final XrayMetricsRoutingSnapshot? routing;
 
   const ConnectionTraffic({
     required this.uplink,
@@ -16,6 +17,7 @@ class ConnectionTraffic {
     required this.sampledAtMs,
     this.observations = const [],
     this.netbird = const {},
+    this.routing,
   });
 }
 
