@@ -697,6 +697,8 @@ class _CategoryAccumulator {
   int downloadSpeed = 0;
   int activeConnections = 0;
   int totalConnections = 0;
+
+  int get totalBytes => uplink + downlink;
 }
 
 class _RuleHitAccumulator {
